@@ -18,9 +18,11 @@ def classify(graph, features, family_count):
     return labels, baseline
 
 
-def describe_families(swatches, weights, labels):
+def describe_families(swatches, weights, labels, baseline):
     # Re-number scikit-learn labels by the earliest sample code of each family.
     groups = sorted(np.unique(labels), key=lambda group: np.flatnonzero(labels == group)[0])
+    base_groups = sorted(np.unique(baseline), key=lambda group: np.flatnonzero(baseline == group)[0])
+    base_names = {group: f"C-{index:02}" for index, group in enumerate(base_groups, 1)}
     output = []
     for index, group in enumerate(groups, 1):
         member_indices = np.flatnonzero(labels == group)
@@ -47,6 +49,7 @@ def describe_families(swatches, weights, labels):
                 "source_tray": swatch["source_tray"],
                 "side_mm": int(swatch["side_mm"]),
                 "family": family,
+                "baseline_family": base_names[baseline[source_index]],
                 "representative_id": representative,
                 "same_family_share": round(float(share[offset]), 5),
                 "affinity_degree": int(np.count_nonzero(weights[source_index])),

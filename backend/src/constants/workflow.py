@@ -17,3 +17,14 @@ class Stage(str, Enum):
 class Decision(str, Enum):
     APPROVE = "approve"
     HOLD = "hold"
+
+
+class BlindStatus(str, Enum):
+    PENDING = "pending"
+    RECONCILED = "reconciled"
+
+
+BLIND_STATUS_LABELS = {
+    BlindStatus.PENDING.value: "待核对",
+    BlindStatus.RECONCILED.value: "已对账",
+}

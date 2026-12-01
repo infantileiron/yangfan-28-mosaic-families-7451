@@ -3,8 +3,8 @@ from fastapi import APIRouter, Depends
 from src.business.profile import PROFILE
 from src.controllers import workspace
 from src.routes.dependencies import analyst, current_account, reviewer
-from src.schemas.requests import Import, ReviewRequest, RunRequest
-from src.services import audit, datasets, exports, reviews, runs
+from src.schemas.requests import AssemblyBatch, BlindTrialRequest, HoldTrayRequest, Import, ReviewRequest, RunRequest
+from src.services import audit, blind, datasets, exports, holds, reviews, runs
 
 router = APIRouter(dependencies=[Depends(current_account)])
 
@@ -50,3 +50,33 @@ def review_run(run_id: str, body: ReviewRequest, account=Depends(reviewer)):
 
 router.add_api_route("/reviews", reviews.list_reviews, methods=["GET"])
 router.add_api_route("/audit", audit.recent, methods=["GET"])
+
+
+@router.post("/hold-trays", status_code=201)
+def register_hold_tray(body: HoldTrayRequest, account=Depends(analyst)):
+    return holds.register(body.tray, account.email)
+
+
+@router.get("/hold-trays")
+def hold_trays():
+    return holds.overview()
+
+
+@router.post("/blind-trials", status_code=201)
+def create_blind_trial(body: BlindTrialRequest, account=Depends(analyst)):
+    return blind.create_trial(body, account.email)
+
+
+@router.get("/blind-trials")
+def list_blind_trials():
+    return blind.list_trials()
+
+
+@router.get("/blind-trials/{trial_id}")
+def read_blind_trial(trial_id: str):
+    return blind.get_trial(trial_id)
+
+
+@router.post("/blind-trials/{trial_id}/records", status_code=201)
+def add_assembly_records(trial_id: str, body: AssemblyBatch, account=Depends(analyst)):
+    return blind.add_records(trial_id, body, account.email)

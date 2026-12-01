@@ -6,6 +6,7 @@ from src.business.profile import PROFILE
 from src.config.settings import Session
 from src.models.dataset import Dataset
 from src.schemas.resources import dataset_view
+from src.services import holds
 from src.services.audit import record
 from src.utils.csv_data import digest, parse_csv
 
@@ -49,4 +50,5 @@ def ingest(name, contents, author):
         raise HTTPException(422, str(exc)) from exc
     with Session.begin() as db:
         item, created = save_in(db, name, rows, author)
+        holds.refresh(db, rows, author)
         return {**dataset_view(item), "created": created}

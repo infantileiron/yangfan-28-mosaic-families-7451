@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from src.constants.workflow import BLIND_STATUS_LABELS, BlindStatus
+
 
 def utc(value: datetime | None):
     return value.replace(tzinfo=timezone.utc).isoformat() if value else None
@@ -37,3 +39,19 @@ def review_view(review):
 
 def audit_view(event):
     return {"actor": event.actor, "action": event.action, "subject": event.subject, "created_at": utc(event.created_at)}
+
+
+def blind_trial_view(trial, records_received):
+    item = {
+        "id": trial.id, "run_id": trial.run_id, "label": trial.label,
+        "status": trial.status, "status_label": BLIND_STATUS_LABELS.get(trial.status, trial.status),
+        "pairs_total": len(trial.pairs), "actor": trial.actor,
+        "created_at": utc(trial.created_at), "finished_at": utc(trial.finished_at),
+    }
+    if trial.status == BlindStatus.RECONCILED.value:
+        item["reconciliation"] = trial.outcome
+    else:
+        # 配对没验齐时只报待核对，不泄露锁定判断。
+        item["records_received"] = records_received
+        item["pairs_outstanding"] = len(trial.pairs) - records_received
+    return item
